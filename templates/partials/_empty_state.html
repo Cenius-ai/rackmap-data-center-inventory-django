@@ -1,0 +1,16 @@
+{% comment %}
+Empty-state partial. Pass: title, body, optional action_href + action_label,
+and an optional secondary_href + secondary_label (e.g. "clear the filter").
+{% endcomment %}
+<div class="empty-state">
+  <p class="empty-title">{{ title }}</p>
+  {% if body %}<p class="empty-body">{{ body }}</p>{% endif %}
+  <div class="empty-actions">
+    {% if action_href and action_label %}
+      <a class="btn btn-primary" href="{{ action_href }}">{{ action_label }}</a>
+    {% endif %}
+    {% if secondary_href and secondary_label %}
+      <a class="btn" href="{{ secondary_href }}">{{ secondary_label }}</a>
+    {% endif %}
+  </div>
+</div>

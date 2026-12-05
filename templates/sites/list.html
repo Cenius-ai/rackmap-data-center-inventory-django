@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Sites{% endblock %}
+{% block section_label %}inventory / sites{% endblock %}
+{% block page_title %}Sites{% endblock %}
+{% block page_sub %}{{ sites|length }} site{{ sites|length|pluralize }} — each owns racks and IP prefixes.{% endblock %}
+{% block page_actions %}
+  <a class="btn btn-primary" href="{% url 'site-create' %}">+ New site</a>
+{% endblock %}
+
+{% block rail_extra %}
+{% include "partials/_rail_filter.html" %}
+{% endblock %}
+
+{% block content %}
+{% if sites %}
+  <div class="table-wrap">
+    <table class="table table-hover">
+      <thead>
+        <tr>
+          <th scope="col">site</th>
+          <th scope="col">status</th>
+          <th scope="col">region</th>
+          <th scope="col" class="num">racks</th>
+          <th scope="col" class="num">devices</th>
+          <th scope="col" class="num">prefixes</th>
+          <th scope="col" class="num">actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for site in sites %}
+          <tr>
+            <td data-label="site"><a class="strong" href="{% url 'site-detail' site.slug %}">{{ site.name }}</a></td>
+            <td data-label="status"><span class="badge badge-{{ site.status }}">{{ site.get_status_display }}</span></td>
+            <td data-label="region" class="muted">{{ site.region|default:"—" }}</td>
+            <td data-label="racks" class="num">{{ site.rack_total }}</td>
+            <td data-label="devices" class="num">{{ site.device_total }}</td>
+            <td data-label="prefixes" class="num">{{ site.prefix_total }}</td>
+            <td data-label="actions" class="num row-actions">
+              <a class="btn btn-ghost btn-sm" href="{% url 'site-edit' site.slug %}">edit</a>
+              <a class="btn btn-ghost btn-sm" href="{% url 'site-delete' site.slug %}">delete</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  {% include "partials/_empty_state.html" with title="No sites yet" body="A site is the top-level container for racks and IP prefixes. Create the first one to start the inventory." action_href="/sites/new/" action_label="+ New site" %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}IP prefixes{% endblock %}
+{% block section_label %}inventory / prefixes{% endblock %}
+{% block page_title %}IP prefixes{% endblock %}
+{% block page_sub %}{{ prefixes|length }} prefix{{ prefixes|length|pluralize:"es" }}{% if selected_site %} for {{ selected_site.name }}{% endif %} — the address space each site advertises.{% endblock %}
+{% block page_actions %}
+  <a class="btn btn-primary" href="{% url 'prefix-create' %}{% if selected_site %}?site={{ selected_site.slug }}{% endif %}">+ Add prefix</a>
+{% endblock %}
+
+{% block rail_extra %}
+{% include "partials/_rail_filter.html" %}
+<section class="rail-block" aria-labelledby="rail-filter-title">
+  <h2 class="chip-label" id="rail-filter-title">filter by site</h2>
+  <ul class="facets">
+    <li><a href="{% url 'prefix-list' %}"{% if not site_filter %} aria-current="true"{% endif %}><span class="facet-name">all sites</span></a></li>
+    {% for site in sites %}
+      <li><a href="{% url 'prefix-list' %}?site={{ site.slug }}"{% if site_filter == site.slug %} aria-current="true"{% endif %}><span class="facet-name">{{ site.name }}</span></a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}
+
+{% block content %}
+{% if prefixes %}
+  <div class="table-wrap">
+    <table class="table table-hover">
+      <thead>
+        <tr>
+          <th scope="col">prefix</th>
+          <th scope="col">version</th>
+          <th scope="col">site</th>
+          <th scope="col">status</th>
+          <th scope="col">description</th>
+          <th scope="col" class="num">actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for prefix in prefixes %}
+          <tr>
+            <td data-label="prefix" class="mono strong">{{ prefix.prefix }}</td>
+            <td data-label="version" class="muted">{{ prefix.version }}</td>
+            <td data-label="site"><a href="{% url 'site-detail' prefix.site.slug %}">{{ prefix.site.name }}</a></td>
+            <td data-label="status"><span class="badge badge-{{ prefix.status }}">{{ prefix.get_status_display }}</span></td>
+            <td data-label="description" class="muted">{{ prefix.description|default:"—" }}</td>
+            <td data-label="actions" class="num row-actions">
+              <a class="btn btn-ghost btn-sm" href="{% url 'prefix-delete' prefix.pk %}">delete</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  {% include "partials/_empty_state.html" with title="No prefixes for this filter" body="Record a CIDR block such as 10.20.0.0/24, or clear the site filter to see every prefix." action_href="/prefixes/new/" action_label="+ Add prefix" secondary_href="/prefixes/" secondary_label="Clear site filter" %}
+{% endif %}
+{% endblock %}

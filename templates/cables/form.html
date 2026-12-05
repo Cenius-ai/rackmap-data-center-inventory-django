@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load formtags %}
+{% block title %}Connect cable{% endblock %}
+{% block section_label %}cables / new{% endblock %}
+{% block page_title %}Connect a cable{% endblock %}
+{% block page_sub %}Pick the A and B interface. Each interface accepts one cable end.{% endblock %}
+
+{% block content %}
+<form method="post" class="form-card" novalidate action="{% url 'cable-create' %}" data-submitting-label="Saving…">
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+    <div class="banner banner-error" role="alert">
+      {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="form-grid">
+    {% render_field form.a_interface %}
+    {% render_field form.b_interface %}
+    {% render_field form.type %}
+    {% render_field form.status %}
+    {% render_field form.label %}
+    {% render_field form.color %}
+  </div>
+
+  <p class="help">
+    Interfaces are grouped by device. An interface that already terminates a cable is
+    rejected and the error names the cable to remove first.
+  </p>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit" data-label="Save cable">Save cable</button>
+    <a class="btn" href="{% url 'cable-list' %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Delete {{ site.name }}{% endblock %}
+{% block section_label %}sites / delete{% endblock %}
+{% block page_title %}Delete {{ site.name }}?{% endblock %}
+{% block page_sub %}This removes the site and its IP prefixes.{% endblock %}
+
+{% block content %}
+<div class="card confirm-card">
+  <div class="card-body">
+    {% if rack_total %}
+      <p class="banner banner-error" role="alert">
+        “{{ site.name }}” still has {{ rack_total }} rack{{ rack_total|pluralize }}.
+        Delete or move those racks before deleting the site.
+      </p>
+      <div class="form-actions">
+        <a class="btn" href="{% url 'site-detail' site.slug %}">Back to site</a>
+        <a class="btn" href="{% url 'rack-list' %}">Go to racks</a>
+      </div>
+    {% else %}
+      <p class="confirm-text">
+        Deleting <strong>{{ site.name }}</strong> also removes its {{ site.prefixes.count }}
+        prefix{{ site.prefixes.count|pluralize:"es" }}. This cannot be undone.
+      </p>
+      <form method="post" action="{% url 'site-delete' site.slug %}" data-submitting-label="Deleting…">
+        {% csrf_token %}
+        <div class="form-actions">
+          <button class="btn btn-danger" type="submit" data-label="Delete site">Delete site</button>
+          <a class="btn" href="{% url 'site-detail' site.slug %}">Cancel</a>
+        </div>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

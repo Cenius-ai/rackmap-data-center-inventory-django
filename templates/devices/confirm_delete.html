@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Delete {{ device.name }}{% endblock %}
+{% block section_label %}devices / delete{% endblock %}
+{% block page_title %}Delete {{ device.name }}?{% endblock %}
+{% block page_sub %}{{ device.rack.site.name }} · {{ device.rack.name }} · {{ device.u_range }}{% endblock %}
+
+{% block content %}
+<div class="card confirm-card">
+  <div class="card-body">
+    <p class="confirm-text">
+      Deleting <strong>{{ device.name }}</strong> removes its
+      {{ device.interfaces.count }} interface{{ device.interfaces.count|pluralize }}
+      {% if cables %}and the {{ cables|length }} cable{{ cables|length|pluralize }} that terminate on it, freeing the other end{% endif %}.
+    </p>
+    {% if cables %}
+      <ul class="list">
+        {% for cable in cables %}
+          <li class="list-row">
+            <span class="list-main">
+              <span class="list-name mono">{{ cable.a_interface.device.name }}:{{ cable.a_interface.name }} ↔ {{ cable.b_interface.device.name }}:{{ cable.b_interface.name }}</span>
+              <span class="list-meta">{{ cable.get_type_display }} · {{ cable.get_status_display }}</span>
+            </span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    <form method="post" action="{% url 'device-delete' device.pk %}" data-submitting-label="Deleting…">
+      {% csrf_token %}
+      <div class="form-actions">
+        <button class="btn btn-danger" type="submit" data-label="Delete device">Delete device</button>
+        <a class="btn" href="{% url 'device-detail' device.pk %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

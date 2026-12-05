@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load formtags %}
+{% block title %}Add prefix{% endblock %}
+{% block section_label %}prefixes / new{% endblock %}
+{% block page_title %}Add an IP prefix{% endblock %}
+{% block page_sub %}A CIDR block owned by one site. Invalid masks such as /33 are rejected.{% endblock %}
+
+{% block content %}
+<form method="post" class="form-card" novalidate action="{% url 'prefix-create' %}" data-submitting-label="Saving…">
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+    <div class="banner banner-error" role="alert">
+      {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="form-grid">
+    {% render_field form.site %}
+    {% render_field form.prefix %}
+    {% render_field form.status %}
+    {% render_field form.description %}
+  </div>
+
+  <p class="help">Examples: <span class="mono">10.20.0.0/24</span>, <span class="mono">192.0.2.0/25</span>, <span class="mono">2001:db8:20::/48</span>. Host bits are normalised.</p>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit" data-label="Save prefix">Save prefix</button>
+    <a class="btn" href="{% url 'prefix-list' %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dashboard{% endblock %} · Rackmap</title>
+  <meta name="description" content="Rackmap — data center inventory: sites, racks, unit-by-unit elevations, devices, cables and IP prefixes.">
+  <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="stylesheet" href="{% static 'css/elevation.css' %}">
+</head>
+<body class="{% if user.is_authenticated %}is-app{% else %}is-auth{% endif %}">
+<a class="skip-link" href="#main">Skip to content</a>
+{% if user.is_authenticated %}
+<div class="shell">
+  <aside class="rail">
+    <div class="rail-inner">
+      <div class="brand-block">
+        <a class="brand" href="{% url 'dashboard' %}"><span class="prompt" aria-hidden="true">&gt;</span>rackmap<span class="cursor" aria-hidden="true"></span></a>
+        <p class="brand-sub">data center inventory</p>
+      </div>
+
+      <section class="rail-block rail-block-inventory" aria-labelledby="rail-inv-title">
+        <h2 class="chip-label" id="rail-inv-title">inventory</h2>
+        <ul class="facets">
+          <li><a href="{% url 'site-list' %}"><span class="facet-name">sites</span><span class="facet-count">{{ nav_counts.sites }}</span></a></li>
+          <li><a href="{% url 'rack-list' %}"><span class="facet-name">racks</span><span class="facet-count">{{ nav_counts.racks }}</span></a></li>
+          <li><a href="{% url 'device-list' %}"><span class="facet-name">devices</span><span class="facet-count">{{ nav_counts.devices }}</span></a></li>
+          <li><a href="{% url 'cable-list' %}"><span class="facet-name">cables</span><span class="facet-count">{{ nav_counts.cables }}</span></a></li>
+          <li><a href="{% url 'prefix-list' %}"><span class="facet-name">prefixes</span><span class="facet-count">{{ nav_counts.prefixes }}</span></a></li>
+        </ul>
+      </section>
+
+      <section class="rail-block" aria-labelledby="rail-nav-title">
+        <h2 class="chip-label" id="rail-nav-title">go to</h2>
+        <nav class="nav" aria-label="Primary">
+          <a href="{% url 'dashboard' %}"{% if nav == 'dashboard' %} aria-current="page"{% endif %}><span class="nav-mark" aria-hidden="true">&gt;</span>dashboard</a>
+          <a href="{% url 'site-list' %}"{% if nav == 'sites' %} aria-current="page"{% endif %}><span class="nav-mark" aria-hidden="true">&gt;</span>sites</a>
+          <a href="{% url 'rack-list' %}"{% if nav == 'racks' %} aria-current="page"{% endif %}><span class="nav-mark" aria-hidden="true">&gt;</span>racks</a>
+          <a href="{% url 'device-list' %}"{% if nav == 'devices' %} aria-current="page"{% endif %}><span class="nav-mark" aria-hidden="true">&gt;</span>devices</a>
+          <a href="{% url 'cable-list' %}"{% if nav == 'cables' %} aria-current="page"{% endif %}><span class="nav-mark" aria-hidden="true">&gt;</span>cables</a>
+          <a href="{% url 'prefix-list' %}"{% if nav == 'prefixes' %} aria-current="page"{% endif %}><span class="nav-mark" aria-hidden="true">&gt;</span>prefixes</a>
+        </nav>
+      </section>
+
+      {% block rail_extra %}{% endblock %}
+
+      <div class="rail-foot">
+        <p class="who"><span class="dot" aria-hidden="true"></span>{{ user.username }}</p>
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button class="btn btn-ghost btn-sm" type="submit">log out</button>
+        </form>
+      </div>
+      <p class="rail-note" aria-hidden="true">└─ end of rail</p>
+    </div>
+  </aside>
+
+  <main id="main" class="canvas">
+    {% include "partials/_messages.html" %}
+    <header class="page-head">
+      <div class="page-head-text">
+        <span class="chip-label">{% block section_label %}rackmap{% endblock %}</span>
+        <h1 class="page-title">{% block page_title %}Dashboard{% endblock %}<span class="cursor" aria-hidden="true"></span></h1>
+        <p class="page-sub">{% block page_sub %}{% endblock %}</p>
+      </div>
+      <div class="page-actions">{% block page_actions %}{% endblock %}</div>
+    </header>
+    <div class="content">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</div>
+{% else %}
+<main id="main" class="auth-shell">
+  {% include "partials/_messages.html" %}
+  {% block auth_content %}{% endblock %}
+</main>
+{% endif %}
+<script src="{% static 'js/app.js' %}" defer></script>
+</body>
+</html>

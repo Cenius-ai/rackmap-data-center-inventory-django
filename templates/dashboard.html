@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block section_label %}overview{% endblock %}
+{% block page_title %}Inventory{% endblock %}
+{% block page_sub %}Totals across {{ totals.sites }} site{{ totals.sites|pluralize }} — {{ totals.devices }} devices in {{ totals.racks }} racks.{% endblock %}
+{% block page_actions %}
+  <a class="btn btn-primary" href="{% url 'site-create' %}">+ New site</a>
+  <a class="btn" href="{% url 'device-create' %}">+ Mount device</a>
+{% endblock %}
+
+{% block content %}
+{% if totals.sites %}
+  <section class="stat-row" aria-label="Inventory totals">
+    <a class="stat" href="{% url 'site-list' %}">
+      <span class="stat-label">sites</span>
+      <span class="stat-value">{{ totals.sites }}</span>
+      <span class="stat-foot">{{ sites|length }} listed</span>
+    </a>
+    <a class="stat" href="{% url 'rack-list' %}">
+      <span class="stat-label">racks</span>
+      <span class="stat-value">{{ totals.racks }}</span>
+      <span class="stat-foot">across all sites</span>
+    </a>
+    <a class="stat" href="{% url 'device-list' %}">
+      <span class="stat-label">devices</span>
+      <span class="stat-value">{{ totals.devices }}</span>
+      <span class="stat-foot">{{ totals.interfaces }} interfaces</span>
+    </a>
+    <a class="stat" href="{% url 'cable-list' %}">
+      <span class="stat-label">cables</span>
+      <span class="stat-value">{{ totals.cables }}</span>
+      <span class="stat-foot">interface to interface</span>
+    </a>
+    <a class="stat" href="{% url 'prefix-list' %}">
+      <span class="stat-label">prefixes</span>
+      <span class="stat-value">{{ totals.prefixes }}</span>
+      <span class="stat-foot">assigned per site</span>
+    </a>
+  </section>
+
+  <div class="split">
+    <section class="card" aria-labelledby="sites-title">
+      <div class="card-head">
+        <h2 class="card-title" id="sites-title">Sites</h2>
+        <a class="link-more" href="{% url 'site-list' %}">all sites →</a>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">site</th>
+              <th scope="col">status</th>
+              <th scope="col">region</th>
+              <th scope="col" class="num">racks</th>
+              <th scope="col" class="num">devices</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for site in sites %}
+              <tr>
+                <td data-label="site"><a class="strong" href="{% url 'site-detail' site.slug %}">{{ site.name }}</a></td>
+                <td data-label="status"><span class="badge badge-{{ site.status }}">{{ site.get_status_display }}</span></td>
+                <td data-label="region" class="muted">{{ site.region|default:"—" }}</td>
+                <td data-label="racks" class="num">{{ site.rack_total }}</td>
+                <td data-label="devices" class="num">{{ site.device_total }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="recent-title">
+      <div class="card-head">
+        <h2 class="card-title" id="recent-title">Recently added devices</h2>
+        <a class="link-more" href="{% url 'device-list' %}">all devices →</a>
+      </div>
+      {% if recent_devices %}
+        <ul class="list">
+          {% for device in recent_devices %}
+            <li class="list-row">
+              <a class="list-main" href="{% url 'device-detail' device.pk %}">
+                <span class="list-name">{{ device.name }}</span>
+                <span class="list-meta">{{ device.rack.site.name }} · {{ device.rack.name }} · {{ device.u_range }}</span>
+              </a>
+              <span class="tag tag-{{ device.role_slug }}">{{ device.get_role_display }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        {% include "partials/_empty_state.html" with title="No devices yet" body="Mount the first device in a rack to see it here." action_href="/devices/new/" action_label="+ Mount device" %}
+      {% endif %}
+    </section>
+  </div>
+
+  <div class="split">
+    <section class="card" aria-labelledby="roles-title">
+      <div class="card-head">
+        <h2 class="card-title" id="roles-title">Devices by role</h2>
+      </div>
+      <div class="card-body">
+        <ul class="bar-list">
+          {% for role in roles %}
+            <li>
+              <span class="bar-label">{{ role.label }}</span>
+              <span class="bar-track" aria-hidden="true">
+                <span class="bar-fill role-{{ role.role }}" style="width: {% widthratio role.total totals.devices 100 %}%"></span>
+              </span>
+              <span class="bar-value">{{ role.total }}</span>
+            </li>
+          {% empty %}
+            <li class="muted">No devices inventoried yet.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="cables-title">
+      <div class="card-head">
+        <h2 class="card-title" id="cables-title">Latest cables</h2>
+        <a class="link-more" href="{% url 'cable-list' %}">all cables →</a>
+      </div>
+      {% if recent_cables %}
+        <ul class="list">
+          {% for cable in recent_cables %}
+            <li class="list-row">
+              <span class="list-main">
+                <span class="list-name mono">{{ cable.a_interface.device.name }}:{{ cable.a_interface.name }} ↔ {{ cable.b_interface.device.name }}:{{ cable.b_interface.name }}</span>
+                <span class="list-meta">{{ cable.get_type_display }} · {{ cable.label|default:"no label" }}</span>
+              </span>
+              <span class="badge badge-{{ cable.status }}">{{ cable.get_status_display }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        {% include "partials/_empty_state.html" with title="No cables yet" body="A cable joins two device interfaces." action_href="/cables/new/" action_label="+ Connect cable" %}
+      {% endif %}
+    </section>
+  </div>
+{% else %}
+  {% include "partials/_empty_state.html" with title="Nothing inventoried yet" body="Add your first site here, or run python3 manage.py seed_demo to load a full three-site demo inventory." action_href="/sites/new/" action_label="+ New site" %}
+{% endif %}
+{% endblock %}

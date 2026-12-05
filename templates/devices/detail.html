@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% load formtags %}
+{% block title %}{{ device.name }}{% endblock %}
+{% block section_label %}devices / {{ device.rack.site.slug }} / {{ device.rack.name }}{% endblock %}
+{% block page_title %}{{ device.name }}{% endblock %}
+{% block page_sub %}{{ device.get_role_display }} · {{ device.rack.name }} · {{ device.u_range }} · {{ device.get_status_display }}{% endblock %}
+{% block page_actions %}
+  <a class="btn" href="{% url 'rack-detail' device.rack.pk %}">Rack elevation</a>
+  <a class="btn" href="{% url 'device-edit' device.pk %}">Edit device</a>
+{% endblock %}
+
+{% block content %}
+<div class="detail-grid">
+  <div class="detail-main">
+    <section class="card" aria-labelledby="iface-title">
+      <div class="card-head">
+        <h2 class="card-title" id="iface-title">Interfaces</h2>
+        <span class="muted">{{ interface_count }} interface{{ interface_count|pluralize }} · {{ cable_count }} cable{{ cable_count|pluralize }}</span>
+      </div>
+
+      {% if interface_rows %}
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">interface</th>
+                <th scope="col">type</th>
+                <th scope="col">mgmt only</th>
+                <th scope="col">cable</th>
+                <th scope="col" class="num">actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in interface_rows %}
+                <tr>
+                  <td data-label="interface" class="mono strong">{{ row.interface.name }}</td>
+                  <td data-label="type" class="muted">{{ row.interface.get_type_display }}</td>
+                  <td data-label="mgmt only">{% if row.interface.mgmt_only %}<span class="badge badge-planned">mgmt</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+                  <td data-label="cable">
+                    {% if row.cable %}
+                      <a class="mono" href="{% url 'device-detail' row.peer.device.pk %}">{{ row.peer.device.name }}:{{ row.peer.name }}</a>
+                      <span class="badge badge-{{ row.cable.status }}">{{ row.cable.get_status_display }}</span>
+                    {% else %}
+                      <span class="muted">unconnected</span>
+                    {% endif %}
+                  </td>
+                  <td data-label="actions" class="num row-actions">
+                    <form method="post" action="{% url 'interface-delete' row.interface.pk %}" data-submitting-label="Removing…">
+                      {% csrf_token %}
+                      <button class="btn btn-ghost btn-sm" type="submit" data-label="remove"
+                              aria-label="Remove interface {{ row.interface.name }}">remove</button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        {% include "partials/_empty_state.html" with title="No interfaces yet" body="Add the first interface below — cables terminate on interfaces, so this device needs one before it can be cabled." %}
+      {% endif %}
+
+      <div class="card-body sub-panel">
+        <h3 class="sub-title">Add an interface</h3>
+        <form method="post" action="{% url 'interface-create' device.pk %}" class="inline-form" novalidate data-submitting-label="Adding…">
+          {% csrf_token %}
+          {% if interface_form.non_field_errors %}
+            <div class="banner banner-error" role="alert">
+              {% for error in interface_form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+            </div>
+          {% endif %}
+          <div class="form-grid form-grid-3">
+            <div class="field{% if interface_form.name.errors %} has-error{% endif %}">
+              <label for="{{ interface_form.name.id_for_label }}">name <span class="req" aria-hidden="true">*</span></label>
+              {% render_widget interface_form.name %}
+              {% for error in interface_form.name.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="field{% if interface_form.type.errors %} has-error{% endif %}">
+              <label for="{{ interface_form.type.id_for_label }}">type</label>
+              {% render_widget interface_form.type %}
+              {% for error in interface_form.type.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="field">
+              <label for="{{ interface_form.description.id_for_label }}">description</label>
+              {% render_widget interface_form.description %}
+            </div>
+          </div>
+          <label class="check" for="{{ interface_form.mgmt_only.id_for_label }}">
+            {{ interface_form.mgmt_only }} management only
+          </label>
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit" data-label="Add interface">Add interface</button>
+            <span class="help">Names must be unique on this device, e.g. eth0, mgmt0.</span>
+          </div>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <aside class="detail-side">
+    <section class="card" aria-labelledby="def-title">
+      <div class="card-head"><h2 class="card-title" id="def-title">Device record</h2></div>
+      <div class="card-body">
+        <dl class="defs defs-stack">
+          <div><dt>role</dt><dd><span class="tag tag-{{ device.role_slug }}">{{ device.get_role_display }}</span></dd></div>
+          <div><dt>status</dt><dd><span class="badge badge-{{ device.status }}">{{ device.get_status_display }}</span></dd></div>
+          <div><dt>manufacturer</dt><dd>{{ device.manufacturer|default:"—" }}</dd></div>
+          <div><dt>model</dt><dd>{{ device.model|default:"—" }}</dd></div>
+          <div><dt>site</dt><dd><a href="{% url 'site-detail' device.rack.site.slug %}">{{ device.rack.site.name }}</a></dd></div>
+          <div><dt>rack</dt><dd><a href="{% url 'rack-detail' device.rack.pk %}">{{ device.rack.name }}</a></dd></div>
+          <div><dt>position</dt><dd class="mono">{{ device.u_range }} · {{ device.height }}U</dd></div>
+          <div><dt>face</dt><dd>{{ device.get_face_display }}</dd></div>
+          <div><dt>serial</dt><dd class="mono">{{ device.serial|default:"—" }}</dd></div>
+          <div><dt>added</dt><dd>{{ device.created_at|date:"Y-m-d H:i" }}</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <p class="danger-zone">
+      <a class="btn btn-danger btn-sm" href="{% url 'device-delete' device.pk %}">Delete this device</a>
+      <span class="muted">Cascades its interfaces and their cables.</span>
+    </p>
+  </aside>
+</div>
+{% endblock %}

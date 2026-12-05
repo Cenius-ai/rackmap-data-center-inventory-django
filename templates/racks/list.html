@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Racks{% endblock %}
+{% block section_label %}inventory / racks{% endblock %}
+{% block page_title %}Racks{% endblock %}
+{% block page_sub %}{{ racks|length }} rack{{ racks|length|pluralize }} across all sites — open one for its unit-by-unit elevation.{% endblock %}
+{% block page_actions %}
+  <a class="btn btn-primary" href="{% url 'rack-create' %}">+ New rack</a>
+{% endblock %}
+
+{% block rail_extra %}
+{% include "partials/_rail_filter.html" %}
+{% endblock %}
+
+{% block content %}
+{% if racks %}
+  <div class="table-wrap">
+    <table class="table table-hover">
+      <thead>
+        <tr>
+          <th scope="col">rack</th>
+          <th scope="col">site</th>
+          <th scope="col">row</th>
+          <th scope="col" class="num">capacity</th>
+          <th scope="col" class="num">devices</th>
+          <th scope="col">occupancy</th>
+          <th scope="col" class="num">actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for rack in racks %}
+          <tr>
+            <td data-label="rack"><a class="strong" href="{% url 'rack-detail' rack.pk %}">{{ rack.name }}</a></td>
+            <td data-label="site"><a href="{% url 'site-detail' rack.site.slug %}">{{ rack.site.name }}</a></td>
+            <td data-label="row" class="muted">{{ rack.row|default:"—" }}</td>
+            <td data-label="capacity" class="num">{{ rack.unit_capacity }}U</td>
+            <td data-label="devices" class="num">{{ rack.device_total }}</td>
+            <td data-label="occupancy">
+              <span class="meter" aria-hidden="true"><span class="meter-fill" style="width: {{ rack.occupancy_percent }}%"></span></span>
+              <span class="meter-value">{{ rack.occupancy_percent }}%</span>
+            </td>
+            <td data-label="actions" class="num row-actions">
+              <a class="btn btn-ghost btn-sm" href="{% url 'rack-detail' rack.pk %}">elevation</a>
+              <a class="btn btn-ghost btn-sm" href="{% url 'rack-edit' rack.pk %}">edit</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  {% include "partials/_empty_state.html" with title="No racks yet" body="A rack is a physical frame with numbered units. Create one, then mount devices into its units." action_href="/racks/new/" action_label="+ New rack" %}
+{% endif %}
+{% endblock %}

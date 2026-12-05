@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}{{ rack.name }} elevation{% endblock %}
+{% block section_label %}racks / {{ rack.site.slug }} / {{ rack.name }}{% endblock %}
+{% block page_title %}{{ rack.name }}{% endblock %}
+{% block page_sub %}{{ rack.site.name }}{% if rack.row %} · {{ rack.row }}{% endif %} · {{ rack.unit_capacity }}U · {{ devices|length }} device{{ devices|length|pluralize }} mounted{% endblock %}
+{% block page_actions %}
+  <a class="btn" href="{% url 'rack-edit' rack.pk %}">Edit rack</a>
+  <a class="btn btn-primary" href="{% url 'device-create' %}?rack={{ rack.pk }}">+ Mount device</a>
+{% endblock %}
+
+{% block content %}
+<div class="detail-grid">
+  <section class="card" aria-labelledby="elev-title">
+    <div class="card-head">
+      <h2 class="card-title" id="elev-title">Elevation</h2>
+      <div class="legend" aria-label="Device roles in this rack">
+        {% regroup devices by get_role_display as role_groups %}
+        {% for group in role_groups %}
+          <span class="tag tag-{{ group.list.0.role_slug }}">{{ group.grouper }}</span>
+        {% empty %}
+          <span class="muted">all units free</span>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if not devices %}
+      <p class="elev-hint" id="elev-hint">
+        Every unit is free. Click a unit to mount a device at that position, or use
+        <span class="mono">+ Mount device</span> above.
+      </p>
+    {% else %}
+      <p class="elev-hint" id="elev-hint">
+        Shaded units are occupied — click a device to open it, or a free unit to mount a new one there.
+      </p>
+    {% endif %}
+
+    <div class="elev-scroll">
+      <ol class="elevation" aria-label="Rack elevation from U{{ rack.unit_capacity }} down to U1">
+        {% for row in rows %}
+          <li class="elev-row{% if row.device %} is-occupied role-{{ row.device.role_slug }}{% if row.is_top %} is-top{% endif %}{% if row.is_bottom %} is-bottom{% endif %}{% if row.is_shared %} is-shared{% endif %}{% else %} is-empty{% endif %}">
+            <span class="elev-unit">U{{ row.unit }}</span>
+            {% if row.device %}
+              <a class="elev-device" href="{% url 'device-detail' row.device.pk %}"
+                 title="{{ row.device.name }} · {{ row.device.get_role_display }} · {{ row.device.u_range }}{% if row.device.model %} · {{ row.device.manufacturer }} {{ row.device.model }}{% endif %}">
+                <span class="elev-device-name">{{ row.device.name }}</span>
+                {% if row.is_top %}
+                  <span class="elev-device-meta">
+                    {{ row.device.get_role_display }}{% if row.is_shared %} · {{ row.device.height }}U · {{ row.device.u_range }}{% endif %}
+                  </span>
+                {% endif %}
+              </a>
+            {% else %}
+              <a class="elev-free" href="{% url 'device-create' %}?rack={{ rack.pk }}&position={{ row.unit }}"
+                 aria-label="Mount a device at U{{ row.unit }} of {{ rack.name }}">
+                <span class="elev-free-label">+ mount at U{{ row.unit }}</span>
+              </a>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ol>
+    </div>
+    <p class="elev-foot mono" aria-hidden="true">└─ U1 · floor</p>
+  </section>
+
+  <aside class="detail-side">
+    <section class="card" aria-labelledby="occupancy-title">
+      <div class="card-head"><h2 class="card-title" id="occupancy-title">Occupancy</h2></div>
+      <div class="card-body">
+        <dl class="defs defs-stack">
+          <div><dt>site</dt><dd><a href="{% url 'site-detail' rack.site.slug %}">{{ rack.site.name }}</a></dd></div>
+          <div><dt>row</dt><dd>{{ rack.row|default:"—" }}</dd></div>
+          <div><dt>capacity</dt><dd class="mono">{{ rack.unit_capacity }}U</dd></div>
+          <div><dt>used</dt><dd class="mono">{{ summary.used }}U</dd></div>
+          <div><dt>free</dt><dd class="mono">{{ summary.free }}U</dd></div>
+        </dl>
+        <div class="meter meter-lg" role="img" aria-label="{{ summary.percent }} percent of units used">
+          <span class="meter-fill" style="width: {{ summary.percent }}%"></span>
+        </div>
+        <p class="help">{{ summary.percent }}% of this rack is occupied.</p>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="mounted-title">
+      <div class="card-head">
+        <h2 class="card-title" id="mounted-title">Mounted devices</h2>
+        <span class="muted">{{ devices|length }}</span>
+      </div>
+      {% if devices %}
+        <ul class="list">
+          {% for device in devices %}
+            <li class="list-row">
+              <a class="list-main" href="{% url 'device-detail' device.pk %}">
+                <span class="list-name">{{ device.name }}</span>
+                <span class="list-meta mono">{{ device.u_range }} · {{ device.get_role_display }}</span>
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="card-body"><p class="muted">No devices mounted yet.</p></div>
+      {% endif %}
+    </section>
+
+    <p class="danger-zone">
+      <a class="btn btn-danger btn-sm" href="{% url 'rack-delete' rack.pk %}">Delete this rack</a>
+      <span class="muted">Refused while devices are mounted.</span>
+    </p>
+  </aside>
+</div>
+{% endblock %}

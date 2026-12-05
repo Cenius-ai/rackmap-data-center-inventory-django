@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Cables{% endblock %}
+{% block section_label %}inventory / cables{% endblock %}
+{% block page_title %}Cables{% endblock %}
+{% block page_sub %}{{ cables|length }} cable{{ cables|length|pluralize }} — each joins exactly two device interfaces.{% endblock %}
+{% block page_actions %}
+  <a class="btn btn-primary" href="{% url 'cable-create' %}">+ Connect cable</a>
+{% endblock %}
+
+{% block rail_extra %}
+{% include "partials/_rail_filter.html" %}
+{% endblock %}
+
+{% block content %}
+{% if cables %}
+  <div class="table-wrap">
+    <table class="table table-hover">
+      <thead>
+        <tr>
+          <th scope="col">A end</th>
+          <th scope="col">B end</th>
+          <th scope="col">type</th>
+          <th scope="col">status</th>
+          <th scope="col">label</th>
+          <th scope="col" class="num">actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cable in cables %}
+          <tr>
+            <td data-label="A end">
+              <a class="strong mono" href="{% url 'device-detail' cable.a_interface.device.pk %}">{{ cable.a_interface.device.name }}:{{ cable.a_interface.name }}</a>
+              <span class="muted block">{{ cable.a_interface.device.rack.name }}</span>
+            </td>
+            <td data-label="B end">
+              <a class="strong mono" href="{% url 'device-detail' cable.b_interface.device.pk %}">{{ cable.b_interface.device.name }}:{{ cable.b_interface.name }}</a>
+              <span class="muted block">{{ cable.b_interface.device.rack.name }}</span>
+            </td>
+            <td data-label="type">
+              {% if cable.color %}<span class="swatch" style="background: {{ cable.color }}" aria-hidden="true"></span>{% endif %}
+              {{ cable.get_type_display }}
+            </td>
+            <td data-label="status"><span class="badge badge-{{ cable.status }}">{{ cable.get_status_display }}</span></td>
+            <td data-label="label" class="muted">{{ cable.label|default:"—" }}</td>
+            <td data-label="actions" class="num row-actions">
+              <a class="btn btn-ghost btn-sm" href="{% url 'cable-delete' cable.pk %}">delete</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  {% include "partials/_empty_state.html" with title="No cables yet" body="A cable joins two device interfaces — for example a switch port to a server NIC. Both interfaces must be free." action_href="/cables/new/" action_label="+ Connect cable" %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Delete {{ rack.name }}{% endblock %}
+{% block section_label %}racks / delete{% endblock %}
+{% block page_title %}Delete {{ rack.name }}?{% endblock %}
+{% block page_sub %}{{ rack.site.name }}{% if rack.row %} · {{ rack.row }}{% endif %} · {{ rack.unit_capacity }}U{% endblock %}
+
+{% block content %}
+<div class="card confirm-card">
+  <div class="card-body">
+    {% if devices %}
+      <p class="banner banner-error" role="alert">
+        “{{ rack.name }}” still has {{ devices|length }} device{{ devices|length|pluralize }} mounted.
+        Unmount these first:
+      </p>
+      <ul class="list">
+        {% for device in devices %}
+          <li class="list-row">
+            <a class="list-main" href="{% url 'device-detail' device.pk %}">
+              <span class="list-name">{{ device.name }}</span>
+              <span class="list-meta mono">{{ device.u_range }} · {{ device.get_role_display }}</span>
+            </a>
+            <a class="btn btn-ghost btn-sm" href="{% url 'device-delete' device.pk %}">unmount</a>
+          </li>
+        {% endfor %}
+      </ul>
+      <div class="form-actions">
+        <a class="btn" href="{% url 'rack-detail' rack.pk %}">Back to elevation</a>
+      </div>
+    {% else %}
+      <p class="confirm-text">
+        “{{ rack.name }}” has no mounted devices. Deleting it removes the rack and its elevation.
+      </p>
+      <form method="post" action="{% url 'rack-delete' rack.pk %}" data-submitting-label="Deleting…">
+        {% csrf_token %}
+        <div class="form-actions">
+          <button class="btn btn-danger" type="submit" data-label="Delete rack">Delete rack</button>
+          <a class="btn" href="{% url 'rack-detail' rack.pk %}">Cancel</a>
+        </div>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

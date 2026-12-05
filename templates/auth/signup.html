@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load formtags %}
+{% block title %}Create account{% endblock %}
+{% block auth_content %}
+<div class="auth-card">
+  <div class="brand-block">
+    <a class="brand" href="{% url 'login' %}"><span class="prompt" aria-hidden="true">&gt;</span>rackmap<span class="cursor" aria-hidden="true"></span></a>
+    <p class="brand-sub">data center inventory</p>
+  </div>
+
+  <p class="tty" aria-hidden="true"><span class="tty-host">cenius@rackmap:~$</span> rackmap signup</p>
+
+  <h1 class="auth-title">Create an account</h1>
+  <p class="auth-sub">Accounts keep inventory edits attributable.</p>
+
+  <form method="post" action="{% url 'signup' %}" class="auth-form" data-submitting-label="Creating account…" novalidate>
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div class="banner banner-error" role="alert">
+        {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+      </div>
+    {% endif %}
+
+    {% render_field form.username %}
+
+    <div class="field">
+      <label for="id_password1">Password <span class="req" aria-hidden="true">*</span></label>
+      <div class="input-row">
+        {{ form.password1 }}
+        <button type="button" class="btn btn-ghost btn-sm" data-password-toggle="#id_password1"
+                aria-pressed="false" aria-label="Show password">show</button>
+      </div>
+      {% if form.password1.help_text %}<p class="help">{{ form.password1.help_text }}</p>{% endif %}
+      {% for error in form.password1.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+    </div>
+
+    <div class="field">
+      <label for="id_password2">Confirm password <span class="req" aria-hidden="true">*</span></label>
+      {{ form.password2 }}
+      {% if form.password2.help_text %}<p class="help">{{ form.password2.help_text }}</p>{% endif %}
+      {% for error in form.password2.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+    </div>
+
+    <p class="help">At least 6 characters, not entirely numeric, not a common password.</p>
+
+    <button class="btn btn-primary btn-block" type="submit" data-label="Create account">Create account</button>
+  </form>
+
+  <p class="auth-alt">Already have an account? <a href="{% url 'login' %}">Sign in</a></p>
+</div>
+{% endblock %}

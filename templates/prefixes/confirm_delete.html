@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Delete {{ prefix.prefix }}{% endblock %}
+{% block section_label %}prefixes / delete{% endblock %}
+{% block page_title %}Delete {{ prefix.prefix }}?{% endblock %}
+{% block page_sub %}{{ prefix.site.name }} · {{ prefix.get_status_display }}{% endblock %}
+
+{% block content %}
+<div class="card confirm-card">
+  <div class="card-body">
+    <p class="confirm-text">
+      Removing <strong class="mono">{{ prefix.prefix }}</strong> from {{ prefix.site.name }}
+      deletes the record. This cannot be undone.
+    </p>
+    <form method="post" action="{% url 'prefix-delete' prefix.pk %}" data-submitting-label="Deleting…">
+      {% csrf_token %}
+      <div class="form-actions">
+        <button class="btn btn-danger" type="submit" data-label="Delete prefix">Delete prefix</button>
+        <a class="btn" href="{% url 'prefix-list' %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

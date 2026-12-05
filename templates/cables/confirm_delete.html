@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Delete cable{% endblock %}
+{% block section_label %}cables / delete{% endblock %}
+{% block page_title %}Delete this cable?{% endblock %}
+{% block page_sub %}{{ cable.a_interface.device.name }}:{{ cable.a_interface.name }} ↔ {{ cable.b_interface.device.name }}:{{ cable.b_interface.name }}{% endblock %}
+
+{% block content %}
+<div class="card confirm-card">
+  <div class="card-body">
+    <p class="confirm-text">
+      Both interfaces become unconnected again: <strong>{{ cable.a_interface }}</strong> and
+      <strong>{{ cable.b_interface }}</strong>.
+    </p>
+    <form method="post" action="{% url 'cable-delete' cable.pk %}" data-submitting-label="Deleting…">
+      {% csrf_token %}
+      <div class="form-actions">
+        <button class="btn btn-danger" type="submit" data-label="Delete cable">Delete cable</button>
+        <a class="btn" href="{% url 'cable-list' %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load formtags %}
+{% block title %}{% if mode == "edit" %}Edit {{ device.name }}{% else %}Mount device{% endif %}{% endblock %}
+{% block section_label %}devices / {% if mode == "edit" %}edit{% else %}new{% endif %}{% endblock %}
+{% block page_title %}{% if mode == "edit" %}Edit device{% else %}Mount a device{% endif %}{% endblock %}
+{% block page_sub %}{% if mode == "edit" %}Update {{ device.name }} — its units stay reserved unless you move it.{% else %}Pick the rack and the starting unit; the range must be free and inside the rack.{% endif %}{% endblock %}
+
+{% block content %}
+<form method="post" class="form-card" novalidate
+      action="{% if mode == 'edit' %}{% url 'device-edit' device.pk %}{% else %}{% url 'device-create' %}{% endif %}"
+      data-submitting-label="Saving…">
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+    <div class="banner banner-error" role="alert">
+      {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="form-grid">
+    {% render_field form.name %}
+    {% render_field form.role %}
+    {% render_field form.manufacturer %}
+    {% render_field form.model %}
+    {% render_field form.rack %}
+    {% render_field form.position %}
+    {% render_field form.height %}
+    {% render_field form.face %}
+    {% render_field form.status %}
+    {% render_field form.serial %}
+  </div>
+
+  <p class="help">
+    Units are counted from the floor: U1 is the lowest unit. A device at U10 with height 2
+    occupies U10–U11. Overlapping or out-of-rack ranges are rejected.
+  </p>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit" data-label="Save device">Save device</button>
+    <a class="btn" href="{% if mode == 'edit' %}{% url 'device-detail' device.pk %}{% else %}{% url 'device-list' %}{% endif %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

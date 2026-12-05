@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load formtags %}
+{% block title %}{% if mode == "edit" %}Edit {{ rack.name }}{% else %}New rack{% endif %}{% endblock %}
+{% block section_label %}racks / {% if mode == "edit" %}edit{% else %}new{% endif %}{% endblock %}
+{% block page_title %}{% if mode == "edit" %}Edit rack{% else %}New rack{% endif %}{% endblock %}
+{% block page_sub %}{% if mode == "edit" %}Update {{ rack.name }} in {{ rack.site.name }}.{% else %}A rack belongs to a site and holds numbered units, U1 at the floor.{% endif %}{% endblock %}
+
+{% block content %}
+<form method="post" class="form-card" novalidate
+      action="{% if mode == 'edit' %}{% url 'rack-edit' rack.pk %}{% else %}{% url 'rack-create' %}{% endif %}"
+      data-submitting-label="Saving…">
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+    <div class="banner banner-error" role="alert">
+      {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="form-grid">
+    {% render_field form.site %}
+    {% render_field form.name %}
+    {% render_field form.row %}
+    {% render_field form.unit_capacity %}
+  </div>
+  {% render_field form.description %}
+
+  <p class="help">Units are numbered from the floor up: U1 is the lowest, U{{ form.unit_capacity.value|default:"42" }} the highest.</p>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit" data-label="Save rack">Save rack</button>
+    <a class="btn" href="{% if mode == 'edit' %}{% url 'rack-detail' rack.pk %}{% else %}{% url 'rack-list' %}{% endif %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}{{ site.name }}{% endblock %}
+{% block section_label %}sites / {{ site.slug }}{% endblock %}
+{% block page_title %}{{ site.name }}{% endblock %}
+{% block page_sub %}{{ site.get_status_display }}{% if site.region %} · {{ site.region }}{% endif %} · {{ racks|length }} rack{{ racks|length|pluralize }} · {{ prefixes|length }} prefix{{ prefixes|length|pluralize:"es" }}{% endblock %}
+{% block page_actions %}
+  <a class="btn" href="{% url 'site-edit' site.slug %}">Edit site</a>
+  <a class="btn btn-primary" href="{% url 'rack-create' %}?site={{ site.slug }}">+ New rack</a>
+{% endblock %}
+
+{% block content %}
+<section class="card" aria-labelledby="meta-title">
+  <div class="card-head">
+    <h2 class="card-title" id="meta-title">Site record</h2>
+    <a class="link-more" href="{% url 'site-list' %}">← all sites</a>
+  </div>
+  <div class="card-body">
+    <dl class="defs">
+      <div><dt>status</dt><dd><span class="badge badge-{{ site.status }}">{{ site.get_status_display }}</span></dd></div>
+      <div><dt>region</dt><dd>{{ site.region|default:"—" }}</dd></div>
+      <div><dt>slug</dt><dd class="mono">{{ site.slug }}</dd></div>
+      <div><dt>created</dt><dd>{{ site.created_at|date:"Y-m-d H:i" }}</dd></div>
+      <div class="defs-wide"><dt>description</dt><dd>{{ site.description|default:"No description recorded." }}</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="card" aria-labelledby="racks-title">
+  <div class="card-head">
+    <h2 class="card-title" id="racks-title">Racks</h2>
+    <a class="link-more" href="{% url 'rack-create' %}?site={{ site.slug }}">+ new rack</a>
+  </div>
+  {% if racks %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">rack</th>
+            <th scope="col">row</th>
+            <th scope="col" class="num">capacity</th>
+            <th scope="col" class="num">devices</th>
+            <th scope="col">occupancy</th>
+            <th scope="col" class="num">actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for rack in racks %}
+            <tr>
+              <td data-label="rack"><a class="strong" href="{% url 'rack-detail' rack.pk %}">{{ rack.name }}</a></td>
+              <td data-label="row" class="muted">{{ rack.row|default:"—" }}</td>
+              <td data-label="capacity" class="num">{{ rack.unit_capacity }}U</td>
+              <td data-label="devices" class="num">{{ rack.device_total }}</td>
+              <td data-label="occupancy">
+                <span class="meter" aria-hidden="true"><span class="meter-fill" style="width: {{ rack.occupancy_percent }}%"></span></span>
+                <span class="meter-value">{{ rack.occupancy_percent }}%</span>
+              </td>
+              <td data-label="actions" class="num row-actions">
+                <a class="btn btn-ghost btn-sm" href="{% url 'rack-detail' rack.pk %}">elevation</a>
+                <a class="btn btn-ghost btn-sm" href="{% url 'rack-edit' rack.pk %}">edit</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {% include "partials/_empty_state.html" with title="No racks in this site" body="Racks give devices a physical position. Add the first rack, then mount devices into its units." action_href="/racks/new/" action_label="+ New rack" %}
+  {% endif %}
+</section>
+
+<section class="card" aria-labelledby="prefixes-title">
+  <div class="card-head">
+    <h2 class="card-title" id="prefixes-title">IP prefixes</h2>
+    <a class="link-more" href="{% url 'prefix-create' %}?site={{ site.slug }}">+ add prefix</a>
+  </div>
+  {% if prefixes %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">prefix</th>
+            <th scope="col">version</th>
+            <th scope="col">status</th>
+            <th scope="col">description</th>
+            <th scope="col" class="num">actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for prefix in prefixes %}
+            <tr>
+              <td data-label="prefix" class="mono strong">{{ prefix.prefix }}</td>
+              <td data-label="version" class="muted">{{ prefix.version }}</td>
+              <td data-label="status"><span class="badge badge-{{ prefix.status }}">{{ prefix.get_status_display }}</span></td>
+              <td data-label="description" class="muted">{{ prefix.description|default:"—" }}</td>
+              <td data-label="actions" class="num row-actions">
+                <a class="btn btn-ghost btn-sm" href="{% url 'prefix-delete' prefix.pk %}">delete</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {% include "partials/_empty_state.html" with title="No prefixes for this site" body="Record the address space this site advertises, for example 10.20.0.0/24." action_href="/prefixes/new/" action_label="+ Add prefix" %}
+  {% endif %}
+</section>
+
+<p class="danger-zone">
+  <a class="btn btn-danger btn-sm" href="{% url 'site-delete' site.slug %}">Delete this site</a>
+  <span class="muted">Refused while racks still belong to the site.</span>
+</p>
+{% endblock %}

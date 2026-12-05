@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load formtags %}
+{% block title %}{% if mode == "edit" %}Edit {{ site.name }}{% else %}New site{% endif %}{% endblock %}
+{% block section_label %}sites / {% if mode == "edit" %}edit{% else %}new{% endif %}{% endblock %}
+{% block page_title %}{% if mode == "edit" %}Edit site{% else %}New site{% endif %}{% endblock %}
+{% block page_sub %}{% if mode == "edit" %}Update {{ site.name }}. The URL slug stays stable.{% else %}Only the name is required — the slug is derived from it.{% endif %}{% endblock %}
+
+{% block content %}
+<form method="post" class="form-card" novalidate
+      action="{% if mode == 'edit' %}{% url 'site-edit' site.slug %}{% else %}{% url 'site-create' %}{% endif %}"
+      data-submitting-label="Saving…">
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+    <div class="banner banner-error" role="alert">
+      {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="form-grid">
+    {% render_field form.name %}
+    <div class="field">
+      <span class="label-text">slug</span>
+      <p class="derived-slug mono" id="slug-preview">
+        {% if mode == "edit" %}{{ site.slug }}{% else %}derived from the name, e.g. amsterdam-am5{% endif %}
+      </p>
+      <p class="help">Used in the URL and kept stable after creation.</p>
+    </div>
+    {% render_field form.status %}
+    {% render_field form.region %}
+  </div>
+  {% render_field form.description %}
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit" data-label="Save site">Save site</button>
+    <a class="btn" href="{% if mode == 'edit' %}{% url 'site-detail' site.slug %}{% else %}{% url 'site-list' %}{% endif %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}
