@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Rackmap">
+  <rect width="32" height="32" rx="6" fill="#090d10"/>
+  <rect x="7" y="6" width="18" height="20" rx="2" fill="none" stroke="#3faff3" stroke-width="1.6"/>
+  <rect x="10" y="9" width="12" height="4" rx="1" fill="#3faff3"/>
+  <rect x="10" y="14.5" width="12" height="2" rx="1" fill="#1e2c36"/>
+  <rect x="10" y="17.5" width="12" height="2" rx="1" fill="#1e2c36"/>
+  <rect x="10" y="20.5" width="12" height="2" rx="1" fill="#1e2c36"/>
+</svg>
