@@ -25,7 +25,7 @@ _Local clone? See [Quick start](#quick-start) below. cenius.ai is the zero-setup
 
 ## Architecture
 
-Django project, delivered as a complete runnable codebase (93 files). Top-level layout: `inventory/`, `rackmap/`, `static/`, `templates/`. The setup script (`install.sh`) installs runtime dependencies and loads a starter dataset so the app is immediately usable. Full setup details: [`INSTALL.md`](INSTALL.md).
+Django project, delivered as a complete runnable codebase (81 files). Top-level layout: `inventory/`, `rackmap/`, `static/`, `templates/`. The setup script (`install.sh`) installs runtime dependencies and loads a starter dataset so the app is immediately usable. Full setup details: [`INSTALL.md`](INSTALL.md).
 
 ## Features
 
